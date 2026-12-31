@@ -1,0 +1,1 @@
+"""KampusKit SQLAlchemy models."""

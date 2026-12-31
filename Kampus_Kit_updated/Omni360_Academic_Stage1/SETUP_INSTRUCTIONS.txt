@@ -1,0 +1,51 @@
+OMNI360 ACADEMIC STRUCTURE - STAGE 1
+
+This is a staged backend change. Make backups before touching your project.
+
+1. Copy academic_routes.py into:
+   Omni360_2\backend\academic_routes.py
+
+2. In Omni360_2\backend\main.py, near the other backend imports, add:
+   from backend.academic_routes import router as academic_router, assert_timetable_coordinator
+
+   This import must occur before the app's existing Base.metadata.create_all(bind=engine)
+   call if the main.py file has one. The module also calls create_all for its new tables.
+
+3. Immediately after the existing `app = FastAPI(...)` block, add:
+   app.include_router(academic_router)
+
+4. Find the existing POST handler:
+   @app.post("/faculty/{faculty_id}/timetable")
+   def create_faculty_timetable(...)
+
+   After it has confirmed that the faculty record exists, add this one line:
+   assert_timetable_coordinator(db, faculty_id)
+
+   This protects the existing timetable-creation endpoint at the backend level.
+
+5. Save main.py. Uvicorn's reload should restart the backend. If it does not, stop it with Ctrl+C and restart:
+   python -m uvicorn backend.main:app --reload
+
+6. Open http://127.0.0.1:8000/docs. New routes should appear under “Academic Structure”.
+   First create a Department with POST /admin/academic/departments.
+   Example: {"name":"Computer Applications","code":"CA"}
+
+   Then create each real college course with POST /admin/academic/courses. The API creates
+   the course's semester records automatically. Example for a 4-semester MCA:
+   {"department_id":1,"name":"MCA","code":"MCA","duration_semesters":4}
+
+   Then add real subjects with POST /admin/academic/subjects and real room codes with
+   POST /admin/academic/rooms. Don't use example values unless they match your college.
+
+   Finally assign the department's coordinator with PUT
+   /admin/academic/departments/{department_id}/coordinator, body:
+   {"faculty_id":2}
+   Replace IDs with the actual IDs returned by your APIs.
+
+Important:
+- This stage adds tables; it does not delete or rewrite existing Student/Faculty records.
+- The existing timetable form is not converted to dropdowns by this backend-only stage yet.
+  That's the next UI step after confirming the APIs and permission checks work.
+- This app currently identifies the caller through IDs supplied to routes rather than a full
+  signed-in session/token. This is appropriate for local development/demo wiring, not yet
+  production-grade authorization.

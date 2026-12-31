@@ -1,0 +1,437 @@
+"""Omni360 academic master data and timetable-coordinator APIs.
+
+Add this module to backend/academic_routes.py and import its router and
+assert_timetable_coordinator helper from backend/main.py.
+"""
+
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Session
+
+from backend.database.database import Base, engine, get_db
+from backend.models.faculty import Faculty
+
+router = APIRouter(tags=["Academic Structure"])
+
+
+# ---------------------------------------------------------------------------
+# SQLAlchemy tables. These are new tables; existing student/faculty records
+# are left in place.
+# ---------------------------------------------------------------------------
+
+class AcademicDepartment(Base):
+    __tablename__ = "academic_departments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False, unique=True, index=True)
+    code = Column(String, nullable=False, unique=True, index=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class AcademicCourse(Base):
+    __tablename__ = "academic_courses"
+    __table_args__ = (UniqueConstraint("department_id", "name", name="uq_academic_course_department_name"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    department_id = Column(Integer, ForeignKey("academic_departments.id"), nullable=False, index=True)
+    name = Column(String, nullable=False)
+    code = Column(String, nullable=False, unique=True, index=True)
+    duration_semesters = Column(Integer, nullable=False, default=6)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class AcademicSemester(Base):
+    __tablename__ = "academic_semesters"
+    __table_args__ = (UniqueConstraint("course_id", "number", name="uq_academic_semester_course_number"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("academic_courses.id"), nullable=False, index=True)
+    number = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class AcademicSubject(Base):
+    __tablename__ = "academic_subjects"
+    __table_args__ = (UniqueConstraint("semester_id", "name", name="uq_academic_subject_semester_name"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    semester_id = Column(Integer, ForeignKey("academic_semesters.id"), nullable=False, index=True)
+    code = Column(String, nullable=True)
+    name = Column(String, nullable=False)
+    assigned_faculty_id = Column(Integer, ForeignKey("faculty.id"), nullable=True, index=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class AcademicRoom(Base):
+    __tablename__ = "academic_rooms"
+
+    id = Column(Integer, primary_key=True, index=True)
+    room_code = Column(String, nullable=False, unique=True, index=True)
+    building = Column(String, nullable=True)
+    capacity = Column(Integer, nullable=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class TimetableCoordinator(Base):
+    """Exactly one coordinator per department; a faculty member has at most one assignment."""
+    __tablename__ = "timetable_coordinators"
+
+    id = Column(Integer, primary_key=True, index=True)
+    department_id = Column(Integer, ForeignKey("academic_departments.id"), nullable=False, unique=True)
+    faculty_id = Column(Integer, ForeignKey("faculty.id"), nullable=False, unique=True)
+    assigned_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+# Create only the new academic tables. create_all does not drop or rewrite data.
+Base.metadata.create_all(bind=engine)
+
+
+# ---------------------------------------------------------------------------
+# Request schemas
+# ---------------------------------------------------------------------------
+
+class DepartmentCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    code: str = Field(min_length=2, max_length=20)
+
+
+class CourseCreate(BaseModel):
+    department_id: int
+    name: str = Field(min_length=2, max_length=100)
+    code: str = Field(min_length=2, max_length=20)
+    duration_semesters: int = Field(ge=1, le=12)
+
+
+class SubjectCreate(BaseModel):
+    semester_id: int
+    name: str = Field(min_length=2, max_length=120)
+    code: Optional[str] = Field(default=None, max_length=30)
+    assigned_faculty_id: Optional[int] = None
+
+
+class RoomCreate(BaseModel):
+    room_code: str = Field(min_length=1, max_length=40)
+    building: Optional[str] = Field(default=None, max_length=100)
+    capacity: Optional[int] = Field(default=None, ge=1, le=10000)
+
+
+class CoordinatorAssign(BaseModel):
+    faculty_id: int
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def semester_label(number: int) -> str:
+    """Generate correct labels such as 1st Semester, 2nd Semester, 3rd Semester."""
+    if 10 <= number % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{suffix} Semester"
+
+
+def _faculty_or_404(db: Session, faculty_id: int) -> Faculty:
+    faculty = db.query(Faculty).filter(Faculty.id == faculty_id).first()
+    if not faculty:
+        raise HTTPException(status_code=404, detail="Faculty member not found.")
+    return faculty
+
+
+def _department_or_404(db: Session, department_id: int) -> AcademicDepartment:
+    department = db.query(AcademicDepartment).filter(
+        AcademicDepartment.id == department_id,
+        AcademicDepartment.is_active.is_(True),
+    ).first()
+    if not department:
+        raise HTTPException(status_code=404, detail="Department not found or inactive.")
+    return department
+
+
+def _coordinator_row(db: Session, department_id: int) -> Optional[TimetableCoordinator]:
+    return db.query(TimetableCoordinator).filter(
+        TimetableCoordinator.department_id == department_id
+    ).first()
+
+
+def assert_timetable_coordinator(db: Session, faculty_id: int) -> Faculty:
+    """Raise 403 unless this Faculty ID is the assigned coordinator for its department."""
+    faculty = _faculty_or_404(db, faculty_id)
+    department_name = (faculty.department or "").strip().casefold()
+    department = db.query(AcademicDepartment).filter(
+        AcademicDepartment.name.ilike(department_name),
+        AcademicDepartment.is_active.is_(True),
+    ).first()
+    assignment = _coordinator_row(db, department.id) if department else None
+
+    if not assignment or assignment.faculty_id != faculty.id:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Timetable management is restricted to the assigned Timetable Coordinator "
+                "for this department. You can still view the timetable."
+            ),
+        )
+    return faculty
+
+
+def _faculty_payload(faculty: Optional[Faculty]) -> Optional[dict]:
+    if not faculty:
+        return None
+    return {
+        "id": faculty.id,
+        "name": faculty.name,
+        "employee_id": faculty.employee_id,
+        "department": faculty.department,
+        "designation": faculty.designation,
+        "email": faculty.email,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Public read APIs for linked dropdowns
+# ---------------------------------------------------------------------------
+
+@router.get("/academic/structure")
+def get_academic_structure(db: Session = Depends(get_db)):
+    """Return the centrally configured departments, courses, semesters and subjects."""
+    departments = db.query(AcademicDepartment).filter(
+        AcademicDepartment.is_active.is_(True)
+    ).order_by(AcademicDepartment.name).all()
+
+    result = []
+    for department in departments:
+        courses = db.query(AcademicCourse).filter(
+            AcademicCourse.department_id == department.id,
+            AcademicCourse.is_active.is_(True),
+        ).order_by(AcademicCourse.name).all()
+        course_data = []
+        for course in courses:
+            semesters = db.query(AcademicSemester).filter(
+                AcademicSemester.course_id == course.id,
+                AcademicSemester.is_active.is_(True),
+            ).order_by(AcademicSemester.number).all()
+            semester_data = []
+            for semester in semesters:
+                subjects = db.query(AcademicSubject).filter(
+                    AcademicSubject.semester_id == semester.id,
+                    AcademicSubject.is_active.is_(True),
+                ).order_by(AcademicSubject.name).all()
+                semester_data.append({
+                    "id": semester.id,
+                    "number": semester.number,
+                    "name": semester.name,
+                    "subjects": [
+                        {
+                            "id": subject.id,
+                            "name": subject.name,
+                            "code": subject.code,
+                            "assigned_faculty_id": subject.assigned_faculty_id,
+                            "assigned_faculty": _faculty_payload(
+                                db.query(Faculty).filter(Faculty.id == subject.assigned_faculty_id).first()
+                            ) if subject.assigned_faculty_id else None,
+                        }
+                        for subject in subjects
+                    ],
+                })
+            course_data.append({
+                "id": course.id,
+                "name": course.name,
+                "code": course.code,
+                "duration_semesters": course.duration_semesters,
+                "semesters": semester_data,
+            })
+        result.append({
+            "id": department.id,
+            "name": department.name,
+            "code": department.code,
+            "courses": course_data,
+        })
+
+    return {"success": True, "departments": result}
+
+
+@router.get("/academic/rooms")
+def get_academic_rooms(db: Session = Depends(get_db)):
+    rooms = db.query(AcademicRoom).filter(AcademicRoom.is_active.is_(True)).order_by(AcademicRoom.room_code).all()
+    return {"success": True, "rooms": [
+        {"id": room.id, "room_code": room.room_code, "building": room.building, "capacity": room.capacity}
+        for room in rooms
+    ]}
+
+
+@router.get("/academic/departments/{department_id}/faculty")
+def get_department_faculty(department_id: int, db: Session = Depends(get_db)):
+    department = _department_or_404(db, department_id)
+    # Faculty.department is the existing source field; compare without case sensitivity.
+    faculty_members = db.query(Faculty).all()
+    matched = [f for f in faculty_members if (f.department or "").strip().casefold() == department.name.casefold()]
+    return {"success": True, "faculty": [_faculty_payload(f) for f in sorted(matched, key=lambda f: f.name or "")]}
+
+
+# ---------------------------------------------------------------------------
+# Admin master-data APIs
+# ---------------------------------------------------------------------------
+
+@router.post("/admin/academic/departments")
+def create_academic_department(data: DepartmentCreate, db: Session = Depends(get_db)):
+    name = data.name.strip()
+    code = data.code.strip().upper()
+    if db.query(AcademicDepartment).filter(
+        (AcademicDepartment.name.ilike(name)) | (AcademicDepartment.code.ilike(code))
+    ).first():
+        raise HTTPException(status_code=409, detail="A department with this name or code already exists.")
+    department = AcademicDepartment(name=name, code=code)
+    db.add(department)
+    db.commit()
+    db.refresh(department)
+    return {"success": True, "message": "Department added.", "department": {"id": department.id, "name": department.name, "code": department.code}}
+
+
+@router.post("/admin/academic/courses")
+def create_academic_course(data: CourseCreate, db: Session = Depends(get_db)):
+    department = _department_or_404(db, data.department_id)
+    name, code = data.name.strip(), data.code.strip().upper()
+    if db.query(AcademicCourse).filter(
+        (AcademicCourse.code.ilike(code)) |
+        ((AcademicCourse.department_id == department.id) & (AcademicCourse.name.ilike(name)))
+    ).first():
+        raise HTTPException(status_code=409, detail="This course name or code already exists.")
+
+    course = AcademicCourse(
+        department_id=department.id,
+        name=name,
+        code=code,
+        duration_semesters=data.duration_semesters,
+    )
+    db.add(course)
+    db.flush()
+    for number in range(1, data.duration_semesters + 1):
+        db.add(AcademicSemester(course_id=course.id, number=number, name=semester_label(number)))
+    db.commit()
+    db.refresh(course)
+    return {
+        "success": True,
+        "message": f"Course added with {data.duration_semesters} semesters.",
+        "course": {
+            "id": course.id,
+            "department_id": course.department_id,
+            "name": course.name,
+            "code": course.code,
+            "duration_semesters": course.duration_semesters,
+        },
+    }
+
+
+@router.post("/admin/academic/subjects")
+def create_academic_subject(data: SubjectCreate, db: Session = Depends(get_db)):
+    semester = db.query(AcademicSemester).filter(
+        AcademicSemester.id == data.semester_id,
+        AcademicSemester.is_active.is_(True),
+    ).first()
+    if not semester:
+        raise HTTPException(status_code=404, detail="Semester not found or inactive.")
+    cleaned_name = data.name.strip()
+    if db.query(AcademicSubject).filter(
+        AcademicSubject.semester_id == semester.id,
+        AcademicSubject.name.ilike(cleaned_name),
+    ).first():
+        raise HTTPException(status_code=409, detail="This subject already exists in the selected semester.")
+
+    assigned_faculty_id = data.assigned_faculty_id
+    if assigned_faculty_id is not None:
+        faculty = _faculty_or_404(db, assigned_faculty_id)
+        course = db.query(AcademicCourse).filter(AcademicCourse.id == semester.course_id).first()
+        department = _department_or_404(db, course.department_id)
+        if (faculty.department or "").strip().casefold() != department.name.casefold():
+            raise HTTPException(status_code=400, detail="The selected faculty member must belong to this department.")
+
+    subject = AcademicSubject(
+        semester_id=semester.id,
+        name=cleaned_name,
+        code=data.code.strip().upper() if data.code and data.code.strip() else None,
+        assigned_faculty_id=assigned_faculty_id,
+    )
+    db.add(subject)
+    db.commit()
+    db.refresh(subject)
+    return {"success": True, "message": "Subject added.", "subject": {
+        "id": subject.id, "semester_id": subject.semester_id, "name": subject.name,
+        "code": subject.code, "assigned_faculty_id": subject.assigned_faculty_id,
+    }}
+
+
+@router.post("/admin/academic/rooms")
+def create_academic_room(data: RoomCreate, db: Session = Depends(get_db)):
+    room_code = data.room_code.strip().upper()
+    if db.query(AcademicRoom).filter(AcademicRoom.room_code.ilike(room_code)).first():
+        raise HTTPException(status_code=409, detail="This room code already exists.")
+    room = AcademicRoom(room_code=room_code, building=(data.building or "").strip() or None, capacity=data.capacity)
+    db.add(room)
+    db.commit()
+    db.refresh(room)
+    return {"success": True, "message": "Room added.", "room": {
+        "id": room.id, "room_code": room.room_code, "building": room.building, "capacity": room.capacity,
+    }}
+
+
+@router.put("/admin/academic/departments/{department_id}/coordinator")
+def assign_timetable_coordinator(department_id: int, data: CoordinatorAssign, db: Session = Depends(get_db)):
+    department = _department_or_404(db, department_id)
+    faculty = _faculty_or_404(db, data.faculty_id)
+    if (faculty.department or "").strip().casefold() != department.name.casefold():
+        raise HTTPException(status_code=400, detail="The Timetable Coordinator must belong to the selected department.")
+
+    # A faculty member may coordinate only one department at a time.
+    other_assignment = db.query(TimetableCoordinator).filter(
+        TimetableCoordinator.faculty_id == faculty.id,
+        TimetableCoordinator.department_id != department.id,
+    ).first()
+    if other_assignment:
+        raise HTTPException(status_code=409, detail="This faculty member is already the coordinator for another department.")
+
+    assignment = _coordinator_row(db, department.id)
+    if assignment:
+        assignment.faculty_id = faculty.id
+        assignment.assigned_at = datetime.utcnow()
+    else:
+        assignment = TimetableCoordinator(
+            department_id=department.id,
+            faculty_id=faculty.id,
+            assigned_at=datetime.utcnow(),
+        )
+        db.add(assignment)
+    db.commit()
+    db.refresh(assignment)
+    return {"success": True, "message": f"{faculty.name} is now the Timetable Coordinator for {department.name}.",
+            "department": {"id": department.id, "name": department.name},
+            "coordinator": _faculty_payload(faculty)}
+
+
+@router.get("/academic/departments/{department_id}/coordinator")
+def get_timetable_coordinator(department_id: int, db: Session = Depends(get_db)):
+    department = _department_or_404(db, department_id)
+    assignment = _coordinator_row(db, department.id)
+    faculty = _faculty_or_404(db, assignment.faculty_id) if assignment else None
+    return {"success": True, "department": {"id": department.id, "name": department.name},
+            "coordinator": _faculty_payload(faculty)}
+
+
+@router.get("/faculty/{faculty_id}/timetable-permission")
+def get_timetable_permission(faculty_id: int, db: Session = Depends(get_db)):
+    faculty = _faculty_or_404(db, faculty_id)
+    department = db.query(AcademicDepartment).filter(
+        AcademicDepartment.name.ilike((faculty.department or "").strip()),
+        AcademicDepartment.is_active.is_(True),
+    ).first()
+    assignment = _coordinator_row(db, department.id) if department else None
+    coordinator = _faculty_payload(_faculty_or_404(db, assignment.faculty_id)) if assignment else None
+    can_manage = bool(assignment and assignment.faculty_id == faculty.id)
+    return {"success": True, "faculty_id": faculty.id, "department": faculty.department,
+            "can_manage_timetable": can_manage, "coordinator": coordinator}

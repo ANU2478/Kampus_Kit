@@ -1,0 +1,116 @@
+@app.post("/ai/resume")
+def ai_resume_builder(data: AIResumeRequest, db: Session = Depends(get_db)):
+    """Generate a professional resume with a dedicated resume prompt and de-duplication."""
+    student = db.query(Student).filter(Student.id == data.student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student profile was not found.")
+    stored = db.query(StudentPlacementProfile).filter(
+        StudentPlacementProfile.student_id == student.id
+    ).first()
+    saved = serialize_placement_profile(stored)
+    certificate_records = [
+        {
+            "title": item.title,
+            "type": item.certificate_type,
+            "issuer": item.issued_by or "",
+            "date": item.certificate_date or "",
+        }
+        for item in db.query(Certificate).filter(Certificate.student_id == student.id).order_by(Certificate.id.desc()).all()
+    ]
+    profile = {
+        "name": student.name,
+        "email": student.email,
+        "course": student.course,
+        "semester": student.semester,
+        "department": get_student_department(student.id) or student.course,
+        "target_role": (data.target_role or "Entry-level role / internship").strip(),
+        "phone": saved.get("phone", ""),
+        "college_name": saved.get("college_name", ""),
+        "academic_year": saved.get("academic_year", ""),
+        "linkedin_url": saved.get("linkedin_url", ""),
+        "github_url": saved.get("github_url", ""),
+        "portfolio_url": saved.get("portfolio_url", ""),
+        "skills": (data.skills or saved.get("skills") or "").strip(),
+        "projects": (data.projects or saved.get("projects") or "").strip(),
+        "internships": (saved.get("internships") or "").strip(),
+        "experience": (data.experience or saved.get("experience") or "").strip(),
+        "achievements": (data.achievements or saved.get("achievements") or "").strip(),
+        "academic_performance_student_supplied_unverified": saved.get("academic_performance", ""),
+        "career_objective": saved.get("career_objective", ""),
+        "other_professional_links": saved.get("other_links", ""),
+        "recorded_certificates": certificate_records,
+        "summary_notes": (data.summary_notes or "").strip(),
+    }
+    # Remove summary-note lines that already exist in saved fields. This also protects
+    # users running a slightly older frontend that used to duplicate links/objectives.
+    known_lines = set()
+    for key in (
+        "career_objective", "linkedin_url", "github_url", "portfolio_url",
+        "skills", "projects", "experience", "internships", "achievements", "other_professional_links",
+    ):
+        for value in str(profile.get(key) or "").splitlines():
+            normalized = " ".join(value.casefold().split()).strip(" .|,;:")
+            if normalized:
+                known_lines.add(normalized)
+    summary_lines = []
+    seen_summary = set()
+    for line in str(profile["summary_notes"] or "").splitlines():
+        normalized = " ".join(line.casefold().split()).strip(" .|,;:")
+        if not normalized or normalized in known_lines or normalized in seen_summary:
+            continue
+        seen_summary.add(normalized)
+        summary_lines.append(line.strip())
+    profile["summary_notes"] = "\n".join(summary_lines)
+
+    prompt = (
+        "Create a professional, one-column, ATS-friendly resume from this profile JSON.\n"
+        "Use only facts present in the JSON. Include each fact once. Merge overlapping profile notes. "
+        "Do not print IDs, prompts, instructions, internal analysis, or commentary. Omit empty fields, "
+        "N/A values, and sections without information. Never invent details. If academic performance "
+        "is present, label it as self-reported. Put contact details/URLs only on the single line below the name.\n\n"
+        "PROFILE JSON:\n" + json.dumps(profile, ensure_ascii=False, indent=2)
+    )
+    try:
+        resume = ask_omni_ai_direct(prompt, system_prompt=RESUME_SYSTEM_PROMPT, max_tokens=1200)
+        resume = clean_resume_markdown(resume)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not resume:
+        raise HTTPException(status_code=502, detail="The AI did not return a usable resume. Please try again.")
+    return {
+        "success": True,
+        "resume": resume,
+        "profile": {"name": student.name, "email": student.email, "course": student.course, "department": profile["department"]},
+        "notice": "AI-generated draft: review all details before applying.",
+    }
+
+
+@app.post("/ai/resume/export/{file_format}")
+def export_resume_file(file_format: str, data: ResumeExportRequest, db: Session = Depends(get_db)):
+    """Export the student's current resume draft as a real DOCX or PDF file."""
+    chosen_format = (file_format or "").strip().lower()
+    if chosen_format not in {"docx", "pdf"}:
+        raise HTTPException(status_code=400, detail="Choose 'docx' for Word or 'pdf' for PDF export.")
+    student = db.query(Student).filter(Student.id == data.student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student profile was not found.")
+    resume_text = clean_resume_markdown(data.resume)
+    if not resume_text:
+        raise HTTPException(status_code=400, detail="Generate a resume before downloading it.")
+    safe_name = "".join(ch.lower() if ch.isalnum() else "-" for ch in (student.name or "student"))
+    safe_name = "-".join(part for part in safe_name.split("-") if part) or "student"
+    try:
+        if chosen_format == "docx":
+            content = build_resume_docx(resume_text)
+            media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        else:
+            content = build_resume_pdf(resume_text)
+            media_type = "application/pdf"
+    except (RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=503 if isinstance(exc, RuntimeError) else 400, detail=str(exc)) from exc
+    filename = f"{safe_name}-resume.{chosen_format}"
+    return StreamingResponse(
+        BytesIO(content),
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

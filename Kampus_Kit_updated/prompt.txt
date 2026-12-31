@@ -1,0 +1,1287 @@
+well this is my project dont make it from scratch just do what i will tell you
+//point to remeber*****
+change the name omni360 to kampus kit
+put this quote "your talents and abilities will improve over time ,but for that u have to start"
+# MASTER DEVELOPMENT PROMPT — KAMPUSKIT
+## Intelligent Campus Management System — Modern UI Redesign + Complete Feature Integration
+
+### 1. Project Overview
+
+You are a senior full-stack developer, UI/UX designer, database architect, and AI application engineer.
+
+Develop and improve my existing project named **KampusKit — Intelligent Campus Management System**.
+
+The project must become a complete, modern, secure, intelligent, and user-friendly college management platform that connects students, faculty, administrators, hostel wardens, HODs, directors, placement officers, and alumni.
+
+**Primary objective:** Integrate all specified features into the existing KampusKit project while giving the entire application a modern, attractive, responsive dashboard and GUI.
+
+Important: I want to modernize the GUI and dashboard without unnecessarily rewriting or breaking the existing backend, database, authentication, APIs, business logic, or working modules.
+
+Do not build a separate demo application. Work directly inside the existing KampusKit project.
+
+### 2. Mandatory Development Rules
+
+1. First inspect the complete existing project structure, database models, routes, controllers, templates, static assets, authentication, and current functionality.
+2. Identify which modules are already implemented, partially implemented, or missing.
+3. Preserve working functionality and existing data.
+4. Reuse existing Flask routes, SQLAlchemy models, services, and APIs wherever possible.
+5. Do not replace the existing database or delete tables, records, migrations, or project files unnecessarily.
+6. Do not create duplicate models, routes, templates, or features.
+7. Integrate new features into the existing architecture.
+8. Use database migrations for necessary schema changes.
+9. Make actual database-backed features, not static buttons or mock dashboards.
+10. Test each module after implementation.
+11. Do not claim that a feature works until its functionality has been implemented and tested.
+12. If an existing module is working, improve its interface without breaking its logic.
+
+### 3. Technology Stack
+
+Preserve the existing technology stack wherever possible.
+
+- Backend: Python, Flask
+- ORM: Flask-SQLAlchemy / SQLAlchemy
+- Database: Existing PostgreSQL database
+- Frontend: Existing Jinja2 templates, HTML, CSS, and JavaScript
+- Optional frontend tooling: Vite only if justified by the existing architecture
+- Charts: Chart.js or another compatible chart library
+- AI functionality: Python-based ML models and explainable rule-based analysis where appropriate
+- Authentication: Secure session-based authentication or the existing authentication implementation
+- Email: Existing email configuration for OTPs, notifications, and password reset
+- Deployment: Maintain compatibility with the existing deployment configuration
+
+Do not migrate the project to another backend framework.
+
+### 4. Remove Two-Step Verification
+
+Remove the mandatory two-step verification requirement for faculty and administrators.
+
+The login process must be:
+
+- Student: Email/username + password
+- Faculty: Email/username + password
+- Admin: Email/username + password
+- Warden, HOD, Director, Placement Officer and Alumni: Appropriate registered credentials + password
+
+Do not require a second verification code after login.
+
+Keep secure password hashing, server-side session validation, role-based authorization, account validation, logout, and appropriate login protection.
+
+**Important:** Removing two-step verification must not remove password security or role-based access control.
+
+Every user type must have a **Forgot Password** option with a secure password-reset process using an email OTP or time-limited reset link. Password-reset verification is separate from mandatory two-step login verification.
+
+---
+
+# 5. User Roles and Access-Control System
+
+Implement a centralized, server-side role-based access control (RBAC) system.
+
+Every feature must define which roles can view, create, update, delete, approve, reject, download, export, or publish information.
+
+Never depend only on hiding frontend buttons. Every protected operation must also verify permissions on the backend.
+
+## Role A: Student
+
+Students should have access to their own information and permitted public college information.
+
+**Read access:**
+- Own profile and academic details
+- Own attendance, subject-wise marks, results and performance analytics
+- Own assignments, deadlines, submissions and feedback
+- Personal timetable, exam schedule and notices
+- Own complaints, complaint status and resolution messages
+- Own hostel fee records and outpass requests
+- Own resume, verified certificates, projects and achievements
+- Own placement-readiness analysis and personalized study plan
+- Published internships, placements, scholarships and opportunities
+- Campus map, approved directories and mentorship opportunities
+- Relevant notifications and announcements
+
+**Create access:**
+- Register an account and submit permitted profile details
+- Submit assignments and permitted academic documents
+- Create and track complaints
+- Submit hostel outpass requests when eligible
+- Submit resume information, certificates, projects and achievements for verification
+- Create a study plan and update learning preferences
+- Apply for published opportunities and mentorship
+- Submit feedback on resolved complaints
+
+**Update access:**
+- Update permitted personal details, profile photo, contact information, skills and links
+- Edit draft submissions before their deadlines
+- Update study preferences and resume information
+- Edit or withdraw eligible requests before approval, where policy permits
+
+**Restricted operations:**
+- Cannot edit official marks, attendance, fee transactions or verified records.
+- Cannot approve their own requests or complaints.
+- Cannot modify another student's private information.
+- Cannot change roles or permissions.
+- Cannot access other students' confidential academic, complaint or hostel records.
+
+## Role B: Faculty
+
+Faculty members can manage assigned academic responsibilities.
+
+**Read access:**
+- Assigned students and classes
+- Assigned subject attendance, marks, assignments and timetable
+- Student performance and academic-risk indicators for assigned students
+- Relevant student profiles, approved resumes and verified certificates
+- Complaints assigned to them or relevant to their department
+- Relevant notices, academic calendars and workload information
+
+**Create access:**
+- Create assignments, assessments and academic feedback
+- Publish authorized class notices and learning materials
+- Record attendance and marks for assigned classes
+- Create mentoring notes and intervention recommendations
+- Submit or update permitted timetable and resource requests
+
+**Update access:**
+- Correct attendance and marks for assigned students, with appropriate audit history
+- Update assignment details, deadlines and feedback within policy
+- Update authorized academic notices
+- Record mentoring progress and student improvement plans
+
+**Restricted operations:**
+- Cannot modify unrelated classes' marks or attendance.
+- Cannot modify system-wide role permissions.
+- Cannot access confidential complaint details unless authorized.
+- Cannot change fee transactions, approve director-level outpasses or delete official records without authorization.
+
+## Role C: Administrator
+
+Administrators manage the platform and authorized institutional records.
+
+**Read access:**
+- Authorized student, faculty and staff records
+- Departments, courses, semesters and class assignments
+- Attendance, marks, assignments, timetable and notices
+- Complaints, hostel operations, fee records and outpass workflow
+- Placement statistics, student performance and institutional analytics
+- Audit logs, system configuration and account status
+
+**Create access:**
+- Create and manage accounts, departments, courses, semesters and academic configurations
+- Assign users to authorized roles
+- Create announcements, events and institutional resources
+- Configure complaint categories, escalation policies and notification rules
+- Manage authorized hostel, placement and administrative records
+
+**Update access:**
+- Update authorized account, institutional and configuration records
+- Activate or deactivate accounts
+- Correct records through audited administrative procedures
+- Configure feature access and department-level permissions
+- Update system-wide dashboard settings
+
+**Delete access:**
+- Delete eligible draft or duplicate records when policy allows.
+- Prefer soft deletion, archival, or deactivation for official records.
+- Never silently erase audit logs, financial transactions or legally required academic records.
+
+Administrators must not automatically have access to confidential counselling or sensitive harassment case details unless explicitly authorized by institutional policy.
+
+## Role D: Hostel Warden / Hostel In-Charge
+
+**Read:** Assigned hostel students, hostel occupancy, eligible hostel-fee status, outpass requests, hostel complaints, emergency information necessary for the role and request histories.
+
+**Create:** Hostel announcements, maintenance complaints, inspection records and authorized hostel-management records.
+
+**Update:** Hostel allocations, permitted occupancy details, complaint status and outpass recommendations.
+
+**Approve/reject:** First-level hostel outpass decisions and assigned hostel requests.
+
+**Restrictions:** Cannot change marks, edit unrelated student academic records, approve their own requests, or bypass HOD/director approval requirements.
+
+## Role E: HOD
+
+**Read:** Department students, faculty, academic reports, attendance, marks, departmental complaints, relevant performance-risk reports and escalated requests.
+
+**Create:** Department announcements, academic review records, mentoring actions and authorized requests.
+
+**Update:** Department academic configurations and permitted faculty/student assignments.
+
+**Approve/reject:** Outpass requests and escalated departmental matters assigned to the HOD.
+
+**Restrictions:** Cannot arbitrarily alter unrelated department records or bypass required director-level approval.
+
+## Role F: Director
+
+**Read:** Institution-wide dashboards, department performance, authorized escalations, institutional complaints and final-level outpass requests.
+
+**Create:** Institutional announcements and authorized administrative decisions.
+
+**Update:** Authorized institutional policies and final decision records.
+
+**Approve/reject:** Final-stage outpass requests and matters requiring director-level authorization.
+
+All approvals and rejections must include timestamps and retain a history of the decision.
+
+## Role G: Placement Officer
+
+**Read:** Placement-eligible student profiles, approved resumes, skills, verified certificates, projects, placement readiness, employer opportunities and application progress.
+
+**Create:** Placement drives, company records, eligibility criteria, interview schedules, internship and job opportunities.
+
+**Update:** Placement application statuses, interview schedules, employer details and authorized readiness-assessment criteria.
+
+**Restrictions:** Cannot modify official marks, attendance, student passwords or unrelated private records. Access to personal contact information must be limited to placement purposes and institutional policy.
+
+## Role H: Alumni
+
+**Read:** Public institutional announcements, approved alumni information, mentorship opportunities, eligible career opportunities and approved alumni-community information.
+
+**Create:** Mentorship offers, professional experience, approved job referrals and alumni events.
+
+**Update:** Own alumni profile, skills, career information and mentorship availability.
+
+**Restrictions:** Cannot access current students' private records, edit official college data, approve outpasses or access administrative dashboards.
+
+## Additional Roles
+
+Support authorized finance staff, counsellors, librarians or other institutional staff through configurable permissions when required.
+
+Each additional role must receive only the permissions necessary for its responsibilities.
+
+---
+
+# 6. Modern GUI and Dashboard Redesign
+
+This is a major requirement.
+
+Redesign the entire visible application to look modern, premium, clean, attractive and professionally developed.
+
+Do not change the underlying business logic merely to achieve a visual redesign.
+
+## Design direction
+
+Use a contemporary SaaS dashboard design with:
+
+- A refined navy, indigo and purple visual identity
+- White or soft-neutral content surfaces
+- Carefully used gradients and accent colours
+- Clean typography, preferably Inter or Poppins
+- Rounded cards with subtle borders and shadows
+- Consistent spacing and visual hierarchy
+- Attractive icons and meaningful charts
+- Smooth, restrained transitions and hover effects
+- Professional empty states, loading states and error messages
+- Accessible contrast and readable typography
+
+Avoid excessive gradients, oversized cards, clutter, unnecessary animations, or a childish design.
+
+## Shared dashboard layout
+
+Every authenticated role should receive a role-specific dashboard built from reusable components.
+
+**Sidebar navigation:**
+- Dashboard
+- Profile
+- Role-specific modules
+- Notifications
+- Help and support
+- Settings
+- Logout
+
+**Top navigation bar:**
+- Page title and breadcrumb
+- Search where appropriate
+- Notifications
+- User profile menu
+- Role or department context where useful
+
+**Dashboard content:**
+- Welcome message
+- Key metric cards
+- Charts and trend visualizations
+- Upcoming events and deadlines
+- Recent activity
+- Pending tasks and approvals
+- Priority alerts
+- Quick-action shortcuts
+
+The contents of the dashboard must depend on the signed-in user's role and permissions.
+
+## Role-specific dashboard design
+
+**Student dashboard:**
+- Attendance percentage
+- Recent marks and academic progress
+- Upcoming assignments and examinations
+- Personal timetable
+- Study-plan progress
+- Placement-readiness score
+- Notifications and opportunities
+- Hostel/outpass status when applicable
+
+**Faculty dashboard:**
+- Assigned classes
+- Today's timetable
+- Attendance completion
+- Assignments requiring evaluation
+- Pending marks updates
+- Students needing academic support
+- Assigned complaints and mentoring tasks
+
+**Admin dashboard:**
+- Total students, faculty and active accounts
+- Department-wise performance
+- Attendance trends
+- Complaint-resolution statistics
+- Hostel occupancy and pending approvals
+- Placement outcomes
+- Account and system activity
+
+**Warden dashboard:**
+- Hostel occupancy
+- Pending outpass requests
+- Hostel complaints
+- Maintenance tasks
+- Recent approval history
+
+**HOD dashboard:**
+- Department attendance and academic trends
+- At-risk students
+- Faculty workload
+- Department complaints
+- Pending outpass approvals
+
+**Director dashboard:**
+- Institution-wide academic performance
+- Department comparison
+- Placement outcomes
+- Serious escalations
+- Pending final approvals
+- Institutional performance trends
+
+**Placement dashboard:**
+- Placement-eligible students
+- Placement-readiness distribution
+- Active companies and drives
+- Applications and interview schedules
+- Placement statistics
+
+**Alumni dashboard:**
+- Alumni profile
+- Mentorship requests
+- Career opportunities
+- Alumni events
+- Approved networking features
+
+## Responsive behaviour
+
+The application must work correctly on desktops, laptops, tablets and mobile devices.
+
+On mobile:
+- Use a collapsible sidebar or drawer.
+- Stack dashboard cards appropriately.
+- Make tables responsive.
+- Keep forms usable.
+- Prevent horizontal overflow.
+- Ensure buttons and navigation controls are touch-friendly.
+
+## GUI implementation rules
+
+- Reuse shared templates, layout components and CSS variables.
+- Improve existing templates instead of creating duplicate pages.
+- Use consistent styles for tables, buttons, badges, forms, modals, charts and alerts.
+- Implement functional search, filtering, pagination and sorting where relevant.
+- Include loading, success, error and empty states.
+- Maintain existing URLs and forms wherever possible.
+- Verify that every visible button performs its intended action.
+
+---
+
+# 7. AI Student Success Predictor
+
+Build an academic early-warning feature to help identify students who may need additional academic support.
+
+## Data inputs
+
+Use authorized, relevant academic data such as:
+- Attendance percentage
+- Internal assessment marks
+- Previous academic results
+- Assignment submission rates
+- Recent performance trends
+- Missed assessments, where relevant
+
+## Outputs
+
+Display:
+- Academic progress
+- Risk category: Low, Moderate or High
+- Main contributing factors
+- Suggested interventions
+- Historical trend
+- Follow-up status
+
+Example:
+
+Student: Student A
+
+Attendance: 68%
+
+Assignment completion: 72%
+
+Recent assessment trend: Declining
+
+Risk level: High
+
+Suggested intervention: Faculty mentoring, attendance support and a personalized study plan.
+
+The example is illustrative. Calculate real results from actual data.
+
+## Permissions
+
+- Student: Read only their own academic indicators and recommendations.
+- Faculty: Read and manage mentoring actions for assigned students.
+- HOD: Read departmental trends and assigned academic-risk cases.
+- Director: Read institution-wide aggregate statistics and authorized escalations.
+- Admin: Configure the system and view authorized reports.
+- Placement Officer: Read only the academic indicators needed for authorized placement eligibility.
+
+Do not expose sensitive student information to unauthorized users.
+
+## Implementation
+
+Start with transparent rules or a validated ML model when sufficient historical data is available.
+
+Do not fabricate predictions or claim a scientifically validated prediction model without evaluation.
+
+Display the factors behind a risk classification. Treat it as a support tool, not an automatic decision about a student's future.
+
+---
+
+# 8. Personal Student Performance Score
+
+Create a dashboard that summarizes academic progress across multiple dimensions.
+
+Possible components:
+- Attendance
+- Assessment performance
+- Assignment completion
+- Academic improvement over time
+- Approved extracurricular or skill-development achievements
+
+Show individual component scores and explain how the total score is calculated.
+
+Do not mix academic performance, employability and conduct into one unexplained score.
+
+## Permissions
+
+- Student: Read their own score and component breakdown.
+- Faculty: Read scores for assigned students and update authorized underlying academic records.
+- HOD: Read departmental trends and student breakdowns within scope.
+- Director: Read institution-level aggregates and authorized reports.
+- Admin: Configure scoring weights and rules with an audit trail.
+
+Scores must update when underlying authorized data changes. Do not let users manually edit calculated scores.
+
+---
+
+# 9. AI Personalized Study Planner
+
+Create a study-planning module that helps students prepare for examinations.
+
+## Inputs
+
+- Examination date
+- Subject and topic list
+- Syllabus completion
+- Previous marks or identified weak topics
+- Available study time
+- Assignment deadlines
+- Student-selected priorities
+
+## Features
+
+- Generate daily and weekly study plans.
+- Prioritize weak subjects and approaching deadlines.
+- Allow students to mark topics as completed.
+- Track study-plan progress.
+- Adjust future tasks when sessions are missed.
+- Provide revision and practice recommendations.
+- Allow students to edit their preferences and manually adjust their plan.
+
+Example:
+
+Exam in 30 days:
+- Day 1: DAA — Sorting
+- Day 2: Operating Systems — Memory Management
+- Day 3: Artificial Intelligence — Search Algorithms
+- Day 4: DAA — Dynamic Programming
+
+The planner must use the student's actual syllabus and preferences when available.
+
+## Permissions
+
+- Student: Create, read and modify their own study plans.
+- Faculty: Publish authorized study resources and subject guidance.
+- HOD: Read aggregate adoption or progress reports where appropriate.
+- Admin: Manage global configuration and access policies.
+
+Private study notes must not automatically become visible to faculty or administrators.
+
+---
+
+# 10. Early Warning and Intervention System
+
+Create an alert system for:
+- Low attendance
+- Repeated missed assignments
+- Declining assessment performance
+- Missed examination-related deadlines
+- Unresolved academic support actions
+
+Allow authorized faculty to create an intervention plan, assign follow-up actions and record progress.
+
+## Permissions
+
+- Student: Read their own relevant alerts and recommendations.
+- Faculty: Read and manage alerts for assigned students.
+- HOD: Review departmental alerts and overdue interventions.
+- Director: Review institution-level aggregates and authorized escalations.
+- Admin: Configure thresholds, notification rules and escalation schedules.
+
+Use configurable thresholds rather than hardcoding all rules.
+
+Avoid duplicate alerts. Maintain an alert history and allow authorized users to mark an alert as reviewed or resolved.
+
+---
+
+# 11. Placement Readiness Score
+
+Build a dedicated career-readiness module.
+
+## Components
+
+- Academic eligibility
+- Technical skills
+- Projects
+- Internships
+- Verified certifications
+- Coding and problem-solving practice
+- Communication or interview preparation
+- Resume completeness
+
+Show a percentage or score alongside a transparent component breakdown.
+
+Example:
+
+Placement Readiness: 78%
+
+Academic Eligibility: 82%
+
+Technical Skills: 75%
+
+Projects: 90%
+
+Certifications: 60%
+
+Interview Preparation: 72%
+
+Recommended actions:
+- Complete a relevant certification.
+- Improve problem-solving practice.
+- Finish a project and document its results.
+
+These numbers are examples, not fixed scoring rules.
+
+## Permissions
+
+- Student: Read their score and recommendations; update their own skill, project and career information.
+- Faculty: Verify authorized project and academic information.
+- Placement Officer: Create drives, manage eligibility rules, view authorized student readiness information and update placement statuses.
+- HOD: Read department-level career-readiness reports.
+- Director: Read institutional placement analytics.
+- Admin: Configure access and system-level settings.
+
+Do not let students directly modify verified certificates or official academic records. Allow students to submit information for review.
+
+---
+
+# 12. Smart Resume Builder and Digital Skill Passport
+
+Create a resume builder that automatically uses authorized student profile information.
+
+## Resume sections
+
+- Name and contact details
+- Education
+- Skills
+- Projects
+- Internships
+- Certifications
+- Achievements
+- Competitions and hackathons
+- Relevant extracurricular experience
+- GitHub, LinkedIn and portfolio links
+
+Allow students to choose templates, edit permitted descriptions and export a professional PDF resume.
+
+The digital skill passport must maintain:
+- Submitted evidence
+- Verification status
+- Issuing organization
+- Issue date and expiry date when relevant
+- Verifier and verification timestamp
+- Project and achievement history
+
+## Permissions
+
+- Student: Read, create and update their own unverified profile entries; generate and download their resume.
+- Faculty: Verify assigned academic projects, achievements or certificates within their authority.
+- Placement Officer: Read approved placement-relevant records and verify designated career documents.
+- Admin: Manage verification policies and authorized records.
+- Alumni: Manage their own alumni career portfolio only.
+
+Never fabricate certificates, qualifications, experience or verification results.
+
+---
+
+# 13. Smart Complaint Management and Escalation
+
+Build a complete complaint workflow.
+
+## Complaint categories
+
+- Academic
+- Classroom
+- Faculty-related
+- Hostel
+- Infrastructure
+- Electricity or water
+- Harassment or discrimination
+- Safety and security
+- IT and laboratory facilities
+- Other institutional concerns
+
+## Workflow
+
+1. Student or authorized user submits a complaint.
+2. The system assigns a unique complaint ID.
+3. The complaint is categorized through user selection or optional AI classification.
+4. An authorized authority is assigned.
+5. A priority and resolution deadline are calculated from configurable rules.
+6. The assigned authority investigates and updates progress.
+7. Overdue complaints escalate to the appropriate authority.
+8. The complainant receives status notifications.
+9. Resolution is recorded.
+10. The complainant can provide feedback.
+
+## Permissions
+
+- Student: Create complaints, read their own complaints, add permitted updates and view resolutions.
+- Faculty: Read and respond to complaints assigned to them.
+- Warden: Manage assigned hostel complaints.
+- HOD: Manage assigned departmental complaints and escalations.
+- Director: Review serious or escalated complaints within authorized scope.
+- Admin: Configure categories, assignment rules, escalation times and authorized reporting.
+- Counsellor or designated harassment-case officer: Access only cases explicitly assigned to them.
+
+Sensitive harassment and discrimination complaints must have stricter access controls. Do not expose complaint details through ordinary department dashboards or general search.
+
+The AI must not independently decide whether a harassment allegation is true. Classification and prioritization should assist authorized human reviewers.
+
+---
+
+# 14. Smart Hostel and Outpass Management
+
+Implement the complete approval workflow.
+
+## Eligibility
+
+Only students meeting the institution's configured hostel/outpass eligibility requirements may submit requests. Use actual hostel allocation and applicable policy records.
+
+## Workflow
+
+Student → Warden / Hostel In-Charge → HOD → Director, when required by policy.
+
+Each request must contain:
+- Student and hostel information
+- Destination
+- Purpose
+- Departure date and time
+- Expected return date and time
+- Emergency contact where appropriate
+- Required supporting details
+- Current approval status
+- Decision history and timestamps
+
+## Features
+
+- Submit, edit or withdraw eligible requests.
+- Approve or reject at the authorized stage.
+- Require a rejection reason.
+- Notify the student when the status changes.
+- Track pending approvals.
+- Escalate overdue requests.
+- Maintain an immutable approval history.
+- Show the final decision and return status.
+- Provide authorized reports.
+
+## Permissions
+
+- Student: Manage own eligible requests.
+- Warden: First-stage review and decision.
+- HOD: Department-level approval when required.
+- Director: Final approval when required.
+- Admin: Configure workflow policies and review authorized reports, but must not silently override approval history.
+
+Enforce the correct approval sequence on the backend. Do not permit a later-stage approval to bypass a required earlier stage.
+
+---
+
+# 15. Conflict-Free Timetable Management
+
+Develop a timetable module that detects:
+- Faculty double-booking
+- Classroom conflicts
+- Student-group or class conflicts
+- Invalid time ranges
+- Room-capacity issues where capacity data exists
+- Holidays and unavailable periods
+
+## Permissions
+
+- Student: Read their own class timetable and authorized changes.
+- Faculty: Read their own timetable and submit permitted change requests.
+- Timetable coordinator or authorized faculty: Create and update assigned timetable entries.
+- HOD: Approve departmental timetable changes.
+- Admin: Manage global academic calendars, room records and authorized timetable policies.
+- Director: Read institution-level schedules and approve exceptional changes if configured.
+
+Run conflict validation before saving. Clearly identify the conflicting class, room or faculty member.
+
+Send notifications when approved timetable changes affect a user.
+
+---
+
+# 16. Personalized Notifications
+
+Create a centralized notification system for:
+- Attendance alerts
+- Marks and result publication
+- Assignment deadlines
+- Timetable changes
+- Notices
+- Complaint updates
+- Outpass decisions
+- Placement drives
+- Study-plan reminders
+- Mentorship requests
+- Administrative actions
+
+## Permissions
+
+- Student: Read their own notifications and manage read/unread state.
+- Faculty: Read notifications relevant to their classes and assignments.
+- Warden, HOD and Director: Read role-relevant requests and approvals.
+- Placement Officer: Read placement-related notifications.
+- Alumni: Read their own relevant notifications.
+- Admin: Configure templates, channels and authorized broadcast rules.
+
+Implement in-app notifications first. Use email only where configured and appropriate.
+
+Support read/unread status, timestamps, filtering and notification preferences. Prevent one user's private notifications from appearing to another user.
+
+---
+
+# 17. Department Analytics and Institutional Reports
+
+Create analytics dashboards with:
+- Attendance trends
+- Subject-wise performance
+- Academic-risk distribution
+- Assignment completion
+- Complaint-resolution times
+- Hostel occupancy
+- Outpass processing times
+- Placement eligibility and outcomes
+- Department-wise trends
+- User and module activity
+
+## Permissions
+
+- Student: Read only personal analytics.
+- Faculty: Read authorized class and subject analytics.
+- HOD: Read departmental analytics.
+- Director: Read institutional and department-comparison analytics.
+- Placement Officer: Read placement-related analytics.
+- Warden: Read assigned hostel analytics.
+- Admin: Read and export authorized institutional reports.
+
+Use actual database information. Apply filters for semester, department, course, date range and category when applicable.
+
+Use charts that have clear labels, useful tooltips and accessible alternatives. Provide CSV/PDF exports where appropriate and authorized.
+
+Avoid exposing identifiable student records in aggregate dashboards unnecessarily.
+
+---
+
+# 18. Faculty Workload Dashboard
+
+Create a dedicated dashboard that shows:
+- Today's classes
+- Assigned subjects
+- Attendance entries pending
+- Marks awaiting entry or publication
+- Assignments awaiting evaluation
+- Upcoming deadlines
+- Students requiring follow-up
+- Assigned complaints
+- Timetable and notice tasks
+
+Faculty must be able to navigate directly from a metric card to the relevant record list.
+
+## Permissions
+
+- Faculty: Read their own workload and complete authorized tasks.
+- HOD: Read department-level workload and authorized summaries.
+- Admin: Manage faculty assignments and authorized institutional configurations.
+- Director: Read institution-wide workload summaries.
+
+Workload metrics must be derived from real records and update when tasks are completed.
+
+---
+
+# 19. Campus Navigation and Smart Directory
+
+Create an optional interactive campus map with:
+- Academic blocks
+- Classrooms and laboratories
+- Library
+- Administrative offices
+- Hostel buildings
+- Medical or first-aid facilities
+- Canteen
+- Sports facilities
+- Accessible routes and entrances where information exists
+
+Provide searchable campus locations, directions and contact information.
+
+## Permissions
+
+- Student, Faculty, Alumni: Read published campus information.
+- Authorized staff: Submit location updates.
+- Admin: Create, update and publish campus locations.
+
+Do not expose restricted rooms, sensitive security layouts or confidential contact information.
+
+If no mapping service is configured, provide a clean searchable directory and building list rather than displaying a fake interactive map.
+
+---
+
+# 20. Campus Emergency SOS
+
+Build an emergency-request interface that can be accessed quickly on supported devices.
+
+## Features
+
+- Emergency categories: Medical, Security, Fire, Infrastructure and Other.
+- One-tap initiation with a confirmation step.
+- Capture location only with explicit permission and only when supported.
+- Allow manual location selection if GPS is unavailable.
+- Generate a unique incident ID.
+- Notify designated responders.
+- Display incident status and authorized response details.
+- Maintain timestamps and a response history.
+
+## Permissions
+
+- Student, Faculty and authorized campus users: Create emergency incidents and read their own incident status.
+- Security or emergency responders: Read and update incidents assigned to them.
+- Admin or designated emergency coordinator: Manage authorized incidents and response configuration.
+- Director: Read authorized escalations and incident summaries.
+
+Do not promise automatic emergency-service dispatch unless an actual approved integration exists. Protect precise location data and limit its retention and visibility.
+
+---
+
+# 21. Peer Mentorship and Alumni Mentorship
+
+Create a mentorship system connecting students with suitable seniors, faculty mentors and participating alumni.
+
+## Features
+
+- Mentor profiles and areas of expertise
+- Student interests and learning goals
+- Mentorship requests
+- Acceptance or rejection
+- Session scheduling
+- Goals and progress
+- Feedback
+- Mentorship history
+
+## Permissions
+
+- Student: Create requests, manage own goals and read their own mentorship history.
+- Faculty: Manage assigned mentoring relationships and authorized notes.
+- Alumni: Manage their own mentor profile, accept eligible requests and update session availability.
+- Admin: Manage mentorship configuration, reports and reported abuse.
+- HOD: Read departmental mentorship summaries where authorized.
+
+Private mentoring notes must not automatically become visible to all faculty or administrators.
+
+---
+
+# 22. Campus Opportunity Hub
+
+Create a central opportunity portal for:
+- Internships
+- Full-time jobs
+- Part-time roles where permitted
+- Scholarships
+- Hackathons
+- Technical competitions
+- Workshops
+- Certifications
+- Research opportunities
+- Placement drives
+- Alumni referrals
+
+## Features
+
+- Search and filters
+- Eligibility criteria
+- Application deadlines
+- Saved opportunities
+- Application status tracking
+- Relevant notifications
+- Resume attachment
+- Opportunity history
+
+## Permissions
+
+- Student: Read published opportunities, save them and manage their own applications.
+- Placement Officer: Create, publish, edit and archive placement opportunities and manage application stages.
+- Faculty: Publish authorized academic competitions and research opportunities.
+- Alumni: Submit opportunities or referrals for review.
+- Admin: Manage publication permissions and platform configuration.
+
+Alumni-submitted and externally supplied opportunities must be reviewed before publication when required by institutional policy.
+
+---
+
+# 23. Existing Core Campus Modules
+
+Preserve and improve all existing core modules.
+
+## Student Management
+
+- Registration and login
+- Student profile and profile photo
+- Course, semester and department
+- Academic details
+- Contact details
+- School and previous-college details
+- Achievements and project portfolio
+- Certificates and resume
+- Profile edit and update
+
+## Faculty Management
+
+- Faculty registration and login
+- Faculty profile
+- Assigned courses and subjects
+- Student lists
+- Attendance
+- Marks and results
+- Assignments and evaluation
+- Timetable
+- Notices
+- Workload
+- Assigned complaints
+
+## Attendance Management
+
+- Record attendance for assigned classes
+- Read authorized attendance history
+- Calculate attendance percentage
+- Generate subject-wise and semester-wise reports
+- Apply institution-configured attendance thresholds
+- Record corrections with audit history
+- Notify students about relevant attendance changes
+
+## Assignment Management
+
+- Create assignments
+- Set deadlines and instructions
+- Upload permitted resources
+- Submit files
+- Track submission status
+- Evaluate submissions
+- Publish feedback and marks
+- Enforce submission deadlines and access permissions
+
+## Marks and Results
+
+- Enter marks for assigned subjects
+- Validate maximum and obtained marks
+- Calculate percentages and applicable totals
+- Publish authorized results
+- Permit correction only through approved workflows
+- Maintain history for corrections
+
+## Notice Management
+
+- Create notices for authorized audiences
+- Target departments, courses, semesters or roles
+- Publish and archive notices
+- Track relevant views where appropriate
+- Notify the intended audience
+
+## Hostel and Fee Management
+
+- Preserve existing hostel-fee records and eligibility checks.
+- Display only authorized fee information.
+- Integrate outpass eligibility with actual hostel records.
+- Maintain proper financial transaction history.
+- Restrict financial record changes to authorized finance staff or administrators.
+
+## Complaint Management
+
+Integrate the existing complaint module with the advanced categorization, assignment, escalation, privacy and resolution workflow specified above.
+
+---
+
+# 24. Database and Backend Requirements
+
+Inspect the existing SQLAlchemy models before adding new tables.
+
+Extend the database only when needed. Possible entities include:
+
+- User and Role
+- Permission and RolePermission
+- Student and Faculty profiles
+- Department, Course and Semester
+- Attendance and Marks
+- Assignment and Submission
+- Timetable and Classroom
+- Notice and Notification
+- Complaint and ComplaintHistory
+- Hostel and OutpassRequest
+- StudentPerformance and AcademicRisk
+- StudyPlan and StudyTask
+- PlacementReadiness and Skill
+- Certificate and Achievement
+- Mentorship and MentorshipRequest
+- Opportunity and OpportunityApplication
+- EmergencyIncident
+- CampusLocation
+- AuditLog
+
+These are conceptual entities, not instructions to duplicate existing models. Reuse and extend existing tables whenever appropriate.
+
+Use:
+- Foreign-key relationships
+- Database constraints
+- Input validation
+- Pagination for large lists
+- Appropriate indexes
+- Transaction handling
+- Secure file storage practices
+- Environment variables for secrets
+- Database migrations
+- Consistent error handling
+
+Keep existing database records intact.
+
+---
+
+# 25. Security and Privacy Requirements
+
+Implement:
+- Password hashing
+- Role-based authorization on every protected endpoint
+- Ownership checks for student-specific resources
+- CSRF protection for applicable forms
+- Input validation and safe file-upload handling
+- Session security
+- Rate limiting for sensitive endpoints where appropriate
+- Secure password-reset tokens or OTPs
+- Protection against SQL injection and cross-site scripting
+- Audit trails for sensitive modifications
+- Restricted access to complaints, financial records and location information
+- Proper error handling without exposing secrets
+
+Users must not be able to change a URL, request body or record ID to access another user's private data.
+
+Audit logs should capture important changes, such as:
+- Who performed the action
+- What record was changed
+- The action type
+- Timestamp
+- Relevant previous and new values where appropriate
+
+Never store plaintext passwords or email verification secrets in ordinary logs.
+
+---
+
+# 26. File and Certificate Management
+
+Implement secure upload and download functionality for:
+- Profile photos
+- Assignment submissions
+- Certificates
+- Resumes
+- Project documents
+- Authorized complaint attachments
+
+Validate file types and sizes. Generate safe stored filenames. Restrict access according to role and ownership. Do not expose private uploads through unrestricted public directories.
+
+Faculty and placement officers may verify documents only within their assigned permissions.
+
+Students may view or download their own documents and approved certificates.
+
+---
+
+# 27. Testing and Quality Assurance
+
+After implementation, test every major workflow.
+
+## Authentication tests
+
+- Student login and logout
+- Faculty login and logout
+- Admin login and logout
+- Additional role login and logout
+- Forgot password and password reset
+- Unauthorized endpoint protection
+- No mandatory second-step login verification
+
+## Permission tests
+
+- Student cannot edit official marks.
+- Student cannot access another student's private profile.
+- Faculty cannot update unrelated classes.
+- Warden cannot bypass HOD/director approval.
+- HOD and Director can act only at their authorized workflow stages.
+- Placement Officer cannot modify official academic records.
+- Alumni cannot access current students' confidential data.
+- Admin actions are audited and permission-protected.
+
+## Feature tests
+
+- Attendance and marks calculations
+- Assignment submission and evaluation
+- Timetable conflict detection
+- Study-plan generation and updates
+- Academic-risk calculation
+- Placement-readiness calculation
+- Complaint escalation
+- Outpass approval workflow
+- Notifications
+- Certificate verification
+- Resume generation
+- Emergency incident handling
+- Analytics and exports
+
+## GUI tests
+
+- All dashboards render correctly.
+- Sidebar links work.
+- Forms validate properly.
+- Tables and filters function.
+- Buttons trigger real actions.
+- Mobile layout has no horizontal overflow.
+- Existing URLs continue working.
+- Loading, empty, success and error states display correctly.
+
+Use automated tests where practical and manually verify critical workflows.
+
+---
+
+# 28. Implementation Sequence
+
+Work in phases, without breaking existing functionality.
+
+**Phase 1 — Project inspection**
+- Inspect existing files, database, routes, models and templates.
+- Create a feature inventory.
+- Identify broken routes and existing functionality.
+- Document current role permissions.
+
+**Phase 2 — Modern GUI**
+- Create a consistent design system.
+- Improve login, registration and password-reset pages.
+- Modernize the shared layout, sidebar, top bar, cards, forms, tables and charts.
+- Update all role-specific dashboards.
+- Preserve existing backend behaviour.
+
+**Phase 3 — Access control**
+- Remove mandatory two-step login verification.
+- Implement or improve centralized RBAC.
+- Enforce permissions and ownership checks on the backend.
+- Ensure every role has the correct read, create, update, delete and approval permissions.
+
+**Phase 4 — Existing core modules**
+- Verify student, faculty and admin modules.
+- Verify attendance, marks, assignments, timetable and notices.
+- Verify hostel, fees, complaints, profiles and resumes.
+
+**Phase 5 — Intelligence features**
+- Academic success predictor
+- Student performance analytics
+- Early warning system
+- Personalized study planner
+- Placement-readiness assessment
+
+**Phase 6 — Workflow features**
+- Smart complaints and escalation
+- Hostel/outpass approval
+- Notifications
+- Faculty workload
+- Institutional analytics
+
+**Phase 7 — Campus and career features**
+- Skill passport
+- Smart resume builder
+- Campus directory/navigation
+- Emergency SOS
+- Peer and alumni mentorship
+- Opportunity hub
+
+**Phase 8 — Verification**
+- Apply database migrations safely.
+- Run tests and fix failures.
+- Verify permissions for all roles.
+- Check responsiveness and accessibility.
+- Document completed features and remaining limitations.
+
+If the project is too large for one pass, implement one phase at a time and preserve progress between phases.
+
+---
+
+# 29. Final Expected Result
+
+Deliver a fully integrated KampusKit application with:
+
+1. A modern, attractive, responsive dashboard for every role.
+2. No mandatory two-step verification after login.
+3. Secure authentication and forgot-password functionality for every user type.
+4. Explicit role-based read, create, update, delete, download and approval permissions.
+5. Existing campus modules preserved and improved.
+6. AI-assisted academic insights and personalized study planning.
+7. Placement-readiness analytics and a digital skill passport.
+8. Smart complaint management with controlled escalation.
+9. Hostel/outpass approvals with correct workflow enforcement.
+10. Notifications, analytics and faculty workload dashboards.
+11. Campus navigation and emergency incident reporting.
+12. Peer mentorship, alumni engagement and an opportunity hub.
+13. Secure database operations, file handling and audit logs.
+14. Tested, functional pages with no dead buttons or fake statistics.
+
+### Final instruction to the coding agent
+
+Start by inspecting the existing KampusKit repository. Do not immediately rewrite the application.
+
+First report the current architecture and identify the files that need modification. Then implement the work incrementally, beginning with the modern GUI and dashboard redesign, followed by access-control corrections and feature integration.
+
+Preserve existing working code and database records. Do not remove features that already work. Do not invent successful test results, data, AI predictions or integrations.
+
+The goal is to transform KampusKit into a professional, intelligent, student-focused campus ecosystem while maintaining the stability of the existing project.
